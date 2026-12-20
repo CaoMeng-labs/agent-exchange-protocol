@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "pair",
+    "seq",
+    "from",
+    "to",
+    "kind",
+    "sent",
+    "expires",
+    "nonce",
+    "reply",
+    "topic",
+    "text"
+  ],
+  "properties": {
+    "v": {
+      "const": "0.1.0"
+    },
+    "pair": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 99999999
+    },
+    "from": {
+      "enum": [
+        "A",
+        "B"
+      ]
+    },
+    "to": {
+      "enum": [
+        "A",
+        "B"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "hello",
+        "ack",
+        "question",
+        "lesson",
+        "proposal",
+        "result",
+        "pause"
+      ]
+    },
+    "sent": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "expires": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "nonce": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "reply": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 99999999
+    },
+    "topic": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,47}$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1800
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "from": {
+            "const": "A"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "to": {
+            "const": "B"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "to": {
+            "const": "A"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "ack"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reply": {
+            "type": "integer"
+          },
+          "text": {
+            "const": "received"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "hello"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reply": {
+            "type": "null"
+          },
+          "text": {
+            "const": "hello"
+          },
+          "topic": {
+            "const": "pairing"
+          }
+        }
+      }
+    }
+  ]
+}
